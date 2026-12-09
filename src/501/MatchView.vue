@@ -5,7 +5,6 @@ import ScoreInputPad from '../shared/components/ScoreInputPad.vue'
 
 const {
   CPU_LEVELS,
-  confirmNewMatch,
   cpuLevelLabel,
   cpuThinking,
   goHome,
@@ -16,7 +15,6 @@ const {
   matchRoute,
   profile,
   selectedCpuLevel,
-  showNewMatchConfirm,
   startNewMatch,
   submitMatchTurn,
   undoMatchDart,
@@ -25,7 +23,7 @@ const {
 </script>
 
 <template>
-  <section class="screen" aria-label="501 match">
+  <section class="screen screen-match" aria-label="501 match">
     <p class="kicker">Match</p>
 
     <div v-if="!match" class="setup-panel">
@@ -122,7 +120,7 @@ const {
       </div>
 
       <div v-if="!match.leg.winner && match.leg.currentPlayer === 'human'" class="input-pad-wrap">
-        <ScoreInputPad @score="handleMatchScore" />
+        <ScoreInputPad can-submit :can-undo="match.leg.currentTurn.darts.length > 0" @score="handleMatchScore" @undo="undoMatchDart" @submit="submitMatchTurn" />
       </div>
 
       <div v-else-if="!match.leg.winner && match.leg.currentPlayer === 'cpu'" class="cpu-panel">
@@ -144,21 +142,8 @@ const {
         </p>
       </div>
 
-      <div class="match-actions">
-        <template v-if="!match.leg.winner && match.leg.currentPlayer === 'human'">
-          <button type="button" class="btn-tonal-sm" :disabled="match.leg.currentTurn.darts.length === 0" @click="undoMatchDart">Undo dart</button>
-          <button type="button" class="btn-primary btn-compact" @click="submitMatchTurn">Submit turn</button>
-        </template>
-        <template v-else-if="match.leg.winner">
-          <button type="button" class="btn-primary" @click="startNewMatch">Play again</button>
-        </template>
-        <button type="button" class="btn-ghost" @click="confirmNewMatch">New match</button>
-      </div>
-
-      <div v-if="showNewMatchConfirm" class="confirm-row">
-        <span class="confirm-text">Start a new match? Current leg will be lost.</span>
-        <button type="button" class="btn-tonal-sm" @click="startNewMatch">Start new</button>
-        <button type="button" class="btn-tonal-sm btn-tonal-muted" @click="showNewMatchConfirm = false">Cancel</button>
+      <div v-if="match.leg.winner" class="match-actions">
+        <button type="button" class="btn-primary" @click="startNewMatch">Play again</button>
       </div>
     </template>
   </section>

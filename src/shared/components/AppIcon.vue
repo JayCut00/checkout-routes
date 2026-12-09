@@ -3,7 +3,7 @@
  * Outline icons from Lucide (https://lucide.dev, ISC license), inlined so the
  * app needs no icon dependency. One family, 1.75 stroke, currentColor.
  */
-export type IconName = 'home' | 'target' | 'play' | 'scroll' | 'lock' | 'menu' | 'info' | 'trash' | 'chevron'
+export type IconName = 'home' | 'target' | 'play' | 'scroll' | 'lock' | 'menu' | 'info' | 'trash' | 'chevron' | 'undo'
 
 withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 24 })
 </script>
@@ -56,6 +56,10 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 24 })
     </template>
     <template v-else-if="name === 'chevron'">
       <path d="m9 18 6-6-6-6" />
+    </template>
+    <template v-else-if="name === 'undo'">
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
     </template>
     <template v-else-if="name === 'lock'">
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />

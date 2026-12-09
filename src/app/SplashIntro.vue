@@ -1,23 +1,25 @@
 <script setup lang="ts">
 /**
  * Launch splash: Outshot → Stop guessing. → Start finishing. → (fade) → Let's keep going.
- * Then the last line flies (move + scale) into the Home header while the backdrop fades.
+ * "Let's keep going." is for returning users only; new users' splash fades after "Start finishing.".
+ * For returning users the last line flies (move + scale) into the Home header while the backdrop fades.
  * If the app opened on another screen there is no header to land in, so it simply fades.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { finishSplash } from './splash'
+import { finishSplash, isReturningUser } from './splash'
 
+/** New users see the intro only; returning users also get "Let's keep going." flying into Home. */
 const PHRASES = [
   { text: 'Outshot', accent: false },
   { text: 'Stop guessing.', accent: false },
   { text: 'Start finishing.', accent: true },
-  { text: "Let's keep going.", accent: false },
-] as const
+  ...(isReturningUser ? [{ text: "Let's keep going.", accent: false }] : []),
+]
 /** How long each phrase stays before the next one. */
-const HOLD_MS = [1300, 1300, 1800]
-/** Time for the last line to settle before it flies to the header. */
-const SETTLE_MS = 1500
-const FLY_MS = 850
+const HOLD_MS = [800, 800, 1100]
+/** Time for the last line to settle before it flies to the header (or fades out). */
+const SETTLE_MS = isReturningUser ? 900 : 1000
+const FLY_MS = 650
 const LAST = PHRASES.length - 1
 
 const root = ref<HTMLElement | null>(null)
@@ -38,7 +40,7 @@ function advance(): void {
 
 function fly(): void {
   const src = root.value?.querySelector<HTMLElement>('.is-final')
-  const target = document.getElementById('hero-tagline-final')
+  const target = isReturningUser ? document.getElementById('hero-tagline-final') : null
   if (src && target) {
     const a = src.getBoundingClientRect()
     const b = target.getBoundingClientRect()
@@ -68,7 +70,7 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
           'hero-title-accent': p.accent,
           'is-current': i === step,
           'is-past': i < step,
-          'is-final': i === LAST,
+          'is-final': isReturningUser && i === LAST,
         }"
         :style="i === LAST ? flyStyle : undefined"
       >{{ p.text }}</span>
@@ -92,7 +94,7 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   position: absolute;
   inset: 0;
   background: var(--bg);
-  transition: opacity 850ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity 650ms cubic-bezier(0.2, 0, 0, 1);
 }
 .leaving .splash-bg {
   opacity: 0;
@@ -127,8 +129,8 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
 }
 /* "Start finishing." fades out fully before the last line drifts in, slower. */
 .splash-phrase.is-final.is-current {
-  transition-duration: 900ms, 1100ms, 900ms;
-  transition-delay: 420ms;
+  transition-duration: 650ms, 800ms, 650ms;
+  transition-delay: 300ms;
 }
 /* No header to land in (app opened on another screen): just fade. */
 .leaving:not(.landing) .splash-phrase {

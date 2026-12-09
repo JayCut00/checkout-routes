@@ -11,6 +11,9 @@
   --background-secondary: #202622;
   --background-elevated: #272f29;
   --background-green: #243b32;
+  --background-bull: rgb(143, 9, 9);
+  --background-outer-bull: #2e6647;        /* dartboard green, richer than --background-green */
+  --background-outer-bull-border: #3f7d5a;
   --background-green-hover: #304e40;
   --accent-primary: #b49a62;
   --accent-secondary: #8f794b;

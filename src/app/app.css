@@ -179,7 +179,7 @@
 .step-text { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.7; color: var(--text-muted); max-width: 30rem; }
 
 /* Baseline */
-.baseline-panel { margin-top: 32px; padding: 22px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.baseline-panel { margin-top: 32px; padding: 0 0 22px; border-bottom: 1px solid var(--line-strong); }
 .baseline-progress-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
 .baseline-progress-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .baseline-progress-count { font-size: 0.95rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -209,6 +209,29 @@
   min-height: 40px; padding: 0 4px; border: 0; background: transparent;
   color: var(--brass); font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
 }
+
+/* Info toggle: a brass-outlined "i" beside a page title that reveals explanatory text. */
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.info-btn {
+  flex: 0 0 auto; position: relative; width: 48px; height: 48px; margin: -4px -8px 0 0;
+  display: grid; place-items: center; border: 0; background: transparent; cursor: pointer;
+}
+.info-btn span {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--rule-brass); color: var(--brass);
+  font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; font-style: italic;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.info-btn:hover span { border-color: var(--brass); background: var(--brass-soft); }
+.info-btn.is-open span { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+.info-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; border-radius: 50%; }
+.info-panel {
+  margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md);
+  background: var(--brass-soft); border-left: 2px solid var(--brass);
+}
+.info-panel p { margin: 0; font-size: 0.88rem; line-height: 1.65; color: var(--text-secondary); }
+.info-panel p + p { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .info-btn span { transition: none; } }
 
 .input-pad-wrap { margin-top: 24px; }
 .route-card.match-route { margin-top: 16px; padding: 14px 16px; }
@@ -659,6 +682,72 @@
     box-shadow: 0 8px 24px rgba(23, 26, 24, 0.28);
   }
   .content { padding-bottom: 132px; }
+}
+
+/* Screen transitions (App.vue): quick exit, slightly longer enter. M3 emphasized easing. */
+.screen-forward-leave-active, .screen-back-leave-active, .screen-fade-leave-active {
+  transition: opacity 90ms cubic-bezier(0.3, 0, 0.8, 0.15), transform 90ms cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+.screen-forward-enter-active, .screen-back-enter-active, .screen-fade-enter-active {
+  transition: opacity 200ms cubic-bezier(0.05, 0.7, 0.1, 1), transform 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.screen-forward-enter-from { opacity: 0; transform: translateX(28px); }
+.screen-forward-leave-to { opacity: 0; transform: translateX(-16px); }
+.screen-back-enter-from { opacity: 0; transform: translateX(-28px); }
+.screen-back-leave-to { opacity: 0; transform: translateX(16px); }
+.screen-fade-enter-from { opacity: 0; transform: scale(0.96); }
+.screen-fade-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .screen-forward-enter-from, .screen-forward-leave-to,
+  .screen-back-enter-from, .screen-back-leave-to,
+  .screen-fade-enter-from { transform: none; }
+}
+
+/* Home: best checkouts list. */
+.best-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.best-item {
+  display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: 10px;
+  min-height: 44px; padding: 6px 12px; border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--line);
+}
+.best-score { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.best-route { font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.best-pct { font-size: 1rem; font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
+
+/* Progress bars (Home status + Baseline): thicker, with a gentle pulse on the fill. */
+.status-track, .baseline-track { height: 8px; }
+.status-track-fill, .baseline-track-fill { animation: progress-pulse 2.2s ease-in-out infinite; }
+@keyframes progress-pulse {
+  0%, 100% { filter: brightness(1) saturate(1); opacity: 0.85; }
+  50% { filter: brightness(1.3) saturate(1.2); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-track-fill, .baseline-track-fill { animation: none; }
+}
+
+/* Home: next-step action inside the status card, and the 3-dart average trend. */
+.status-bar .next-step { margin-top: 16px; min-height: 72px; }
+.trend { margin-top: 14px; }
+.trend-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.trend-bars { margin-top: 8px; height: 48px; display: flex; align-items: flex-end; gap: 4px; }
+.trend-bar { flex: 1; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--surface-elevated); border: 1px solid var(--line-strong); border-bottom: 0; }
+.trend-bar.latest { background: var(--brass-soft); border-color: var(--brass); }
+
+/* 501 match: compact vertical rhythm on phones so the keypad and Submit turn fit without scrolling. */
+@media (max-width: 899px) {
+  .screen-match { padding-top: 8px; }
+  .screen-match .kicker { margin-bottom: 8px; }
+  .screen-match .match-scoreboard { margin-top: 0; padding: 8px 0; }
+  .screen-match .score-side { padding: 8px 10px; gap: 2px; }
+  .screen-match .score-value { font-size: clamp(2rem, 8vw, 3rem); }
+  .screen-match .score-divider { padding-bottom: 12px; }
+  .screen-match .visit-panel { margin-top: 10px; padding: 10px 0; }
+  .screen-match .visit-head { margin-bottom: 8px; }
+  .screen-match .dart-slots { gap: 8px; }
+  .screen-match .dart-slot { min-height: 52px; padding: 8px 10px; gap: 2px; }
+  .screen-match .route-card.match-route { margin-top: 10px; padding: 10px 14px; }
+  .screen-match .input-pad-wrap { margin-top: 10px; }
+  .screen-match .match-actions { margin-top: 12px; }
 }
 
 /* Opaque strip behind the phone status bar so scrolled content never shows through it. */

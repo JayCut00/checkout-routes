@@ -10,11 +10,12 @@ import { compareRoutes, formatPct } from '../math/recommend'
 import { DEFAULT_THREAT, opponentThreat, powerAdvice } from '../math/powerscore'
 import { getAimTarget } from '../math/targets'
 import { getProRoute } from '../math/proRoutes'
-import { loadProfile, loadSettings, saveProfile, saveSettings, loadActiveMatch, saveActiveMatch, clearActiveMatch, appendMatchHistory, MAX_MATCH_SAMPLES, loadCheatsheet, saveCheatsheet, isMatchCounted, markMatchCounted, resetAllData } from '../shared/storage/localStore'
+import { loadProfile, loadSettings, saveProfile, saveSettings, loadActiveMatch, saveActiveMatch, clearActiveMatch, appendMatchHistory, loadMatchHistory, MAX_MATCH_SAMPLES, loadCheatsheet, saveCheatsheet, isMatchCounted, markMatchCounted, resetAllData } from '../shared/storage/localStore'
 import { SHEET_GROUPS, buildCheatsheet, filterEntries, groupEntries, sheetKeyFor, type CheatsheetV1, type SheetFilter } from '../cheatsheet/cheatsheet'
 import { CPU_LEVELS, applyCpuDart, applyHumanDart, createMatch, currentTurnScore,finalizeCpuTurn, getCpuLevel, humanThreeDartAvg, isMatchComplete, submitHumanTurn, undoHumanDart } from '../501/game501'
 import { planCpuTurn } from '../501/cpuOpponent'
 import { READINESS_TARGET, isPersonalizedReady, readinessPct, statusLabel as homeStatusLabel, statusNote as homeStatusNote } from '../home/homeStatus'
+import { homeStats } from '../home/homeStats'
 import type { Segment } from '../shared/types/darts'
 import type { ProfileV1 } from '../shared/types/profile'
 import type { AppSettingsV1 } from '../shared/storage/localStore'
@@ -42,6 +43,8 @@ function createStore() {
   const settings = ref<AppSettingsV1>(loadSettings())
   const baselineHintDismissed = ref(false)
   const showRetakeConfirm = ref(false)
+  const showBaselineInfo = ref(false)
+  const showShortcuts = ref(false)
   const baselineJustCompleted = ref(false)
 
   const readinessTarget = READINESS_TARGET
@@ -104,6 +107,10 @@ function createStore() {
     else clearActiveMatch()
   }
 
+  /** Completed-match history (last 20) and the Home statistics derived from it. */
+  const matchHistory = ref<MatchHistoryEntry[]>(loadMatchHistory())
+  const stats = computed(() => homeStats(matchHistory.value))
+
   function finishMatchIfComplete(next: MatchState): MatchState {
     if (!isMatchComplete(next)) return next
     // increment matchesPlayed once per completed match (idempotent by checking history absence)
@@ -121,6 +128,7 @@ function createStore() {
         humanDartLog: next.humanDartLog,
       }
       appendMatchHistory(entry)
+      matchHistory.value = loadMatchHistory()
       markMatchCounted(next.matchId)
       learnFromMatch(next)
       persistSettings({ ...settings.value, matchesPlayed: Math.min(9999, settings.value.matchesPlayed + 1) })
@@ -232,6 +240,13 @@ function createStore() {
 
   const sheetGroups = computed(() => (sheet.value ? groupEntries(filterEntries(sheet.value.entries, sheetFilter.value)) : []))
 
+  /** Home: the player's highest-probability checkouts from their personal sheet. */
+  const bestCheckouts = computed(() =>
+    sheet.value && canUsePersonalized.value
+      ? [...sheet.value.entries].sort((a, b) => b.routeProb - a.routeProb || b.score - a.score).slice(0, 5)
+      : [],
+  )
+
   function setSheetFilter(f: SheetFilter): void {
     sheetFilter.value = f
     saveCheatsheet({ sheet: sheet.value, filter: f })
@@ -253,7 +268,7 @@ function createStore() {
 
   watch(
     () => [activeScreen.value, canUsePersonalized.value, profile.value.model.sigmaMm, profile.value.model.biasMm.x, profile.value.model.biasMm.y],
-    () => { if (activeScreen.value === 'cheatsheet') ensureSheet() },
+    () => { if (activeScreen.value === 'cheatsheet' || activeScreen.value === 'home') ensureSheet() },
     { immediate: true },
   )
 
@@ -454,13 +469,15 @@ function createStore() {
    * Confirm panels own a history entry, so the phone/browser back button closes
    * the panel instead of leaving the screen (AGENTS.md back-button rule).
    */
-  const anyConfirmOpen = computed(() => showNewMatchConfirm.value || showRetakeConfirm.value || showResetConfirm.value || showMenu.value)
+  const anyConfirmOpen = computed(() => showNewMatchConfirm.value || showRetakeConfirm.value || showResetConfirm.value || showMenu.value || showBaselineInfo.value || showShortcuts.value)
 
   function closeAllConfirms(): void {
     showNewMatchConfirm.value = false
     showRetakeConfirm.value = false
     showResetConfirm.value = false
     showMenu.value = false
+    showBaselineInfo.value = false
+    showShortcuts.value = false
   }
 
   watch(anyConfirmOpen, (open) => {
@@ -669,6 +686,8 @@ function createStore() {
     settings,
     baselineHintDismissed,
     showRetakeConfirm,
+    showBaselineInfo,
+    showShortcuts,
     baselineJustCompleted,
     readinessTarget,
     baselineComplete,
@@ -723,6 +742,8 @@ function createStore() {
     scheduleCpuPlayback,
     startNewMatch,
     recordDemoMatch,
+    stats,
+    bestCheckouts,
     confirmNewMatch,
     handleMatchScore,
     undoMatchDart,

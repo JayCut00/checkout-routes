@@ -5,7 +5,6 @@ import ScoreInputPad from '../shared/components/ScoreInputPad.vue'
 
 const {
   baselineDone,
-  baselineHintDismissed,
   baselineProgress,
   baselineProgressPct,
   baselineTargetCount,
@@ -17,6 +16,7 @@ const {
   profile,
   recentBaselineSamples,
   requestRetake,
+  showBaselineInfo,
   showRetakeConfirm,
   undoBaselineSample,
 } = useApp()
@@ -25,10 +25,24 @@ const {
 <template>
   <section class="screen" aria-labelledby="baseline-title">
     <p class="kicker">Baseline</p>
-    <h1 id="baseline-title" class="page-title">Calibrate your throw.</h1>
-    <p class="page-lead">
-      Throw at the suggested segment, then enter where the dart landed. Outshot uses this to learn your accuracy.
-    </p>
+    <div class="title-row">
+      <h1 id="baseline-title" class="page-title">Calibrate your throw.</h1>
+      <button
+        type="button"
+        class="info-btn"
+        :class="{ 'is-open': showBaselineInfo }"
+        :aria-expanded="showBaselineInfo"
+        aria-controls="baseline-info"
+        aria-label="How the baseline works"
+        @click="showBaselineInfo = !showBaselineInfo"
+      >
+        <span aria-hidden="true">i</span>
+      </button>
+    </div>
+    <div v-if="showBaselineInfo" id="baseline-info" class="info-panel">
+      <p>Throw at the suggested segment, then enter where the dart landed. Outshot uses this to learn your accuracy.</p>
+      <p><strong class="hint-strong">Tip:</strong> aim at the suggested segment, but enter what you <em>actually</em> hit.</p>
+    </div>
 
     <div class="baseline-panel">
       <div class="baseline-progress-head">
@@ -42,7 +56,6 @@ const {
       <div v-if="!baselineDone" class="target-block">
         <p class="target-label">Throw at</p>
         <div class="target-value">{{ currentBaselineTarget.label }}</div>
-        <p class="target-sub">Aim for this segment, then record your actual hit below.</p>
       </div>
 
       <div v-else class="complete-block">
@@ -54,13 +67,8 @@ const {
       </div>
     </div>
 
-    <div v-if="!baselineDone && !baselineHintDismissed && baselineProgress === 0" class="micro-hint">
-      <p class="micro-hint-text"><strong class="hint-strong">Quick tip:</strong> aim at the suggested segment, but enter what you <em>actually</em> hit. No aim input needed later.</p>
-      <button type="button" class="micro-hint-dismiss" @click="baselineHintDismissed = true">Got it</button>
-    </div>
-
     <div v-if="!baselineDone" class="input-pad-wrap">
-      <ScoreInputPad @score="handleBaselineScore" />
+      <ScoreInputPad @score="handleBaselineScore" @undo="undoBaselineSample" />
     </div>
 
     <div class="baseline-meta">

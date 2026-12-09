@@ -1,25 +1,35 @@
 <script setup lang="ts">
-/** Home: status, what Outshot has learned, and the main actions. */
+/** Home: status with the next step, and the player's statistics. */
+import { computed } from 'vue'
 import { useApp } from '../app/useApp'
 import AppIcon from '../shared/components/AppIcon.vue'
 import HeroTagline from './HeroTagline.vue'
 
 const {
   baselineComplete,
+  bestCheckouts,
+  formatPct,
   beginFreshBaseline,
   canUsePersonalized,
   learning,
   matchesPlayed,
   navigate,
-  openCheatsheet,
   profile,
   readinessTarget,
   readinessWidth,
   recordDemoMatch,
   startBaseline,
+  stats,
   statusLabel,
   statusNote,
 } = useApp()
+
+function fmtAvg(v: number | null): string {
+  return v === null ? '—' : v.toFixed(1)
+}
+
+/** Trend bars scale against the best recent average. */
+const trendMax = computed(() => Math.max(1, ...stats.value.recentAvgs))
 
 /** Dev preview tools only exist when running from the dev server, never in builds. */
 const isDev = import.meta.env.DEV
@@ -43,25 +53,62 @@ const isDev = import.meta.env.DEV
       <div class="status-track" aria-hidden="true">
         <span class="status-track-fill" :style="{ width: readinessWidth }"></span>
       </div>
+      <button type="button" class="tile tile-primary next-step" @click="baselineComplete ? navigate('match') : startBaseline()">
+        <span class="tile-icon" aria-hidden="true">
+          <AppIcon :name="baselineComplete ? 'play' : 'target'" />
+        </span>
+        <span class="tile-copy">
+          <span class="tile-title">{{ baselineComplete ? `Play match ${matchesPlayed + 1} of ${readinessTarget}` : 'Set your baseline' }}</span>
+          <span class="tile-sub">
+            {{ baselineComplete
+              ? 'Every dart you throw teaches Outshot your real game.'
+              : 'Throw a few suggested segments so Outshot learns your accuracy.' }}
+          </span>
+        </span>
+        <span class="tile-arrow" aria-hidden="true">→</span>
+      </button>
     </div>
 
-    <div v-if="baselineComplete" class="learn-card" role="group" aria-label="Learning status">
+    <div v-if="baselineComplete" class="learn-card" role="group" aria-label="Your game">
       <div class="learn-top">
-        <span class="learn-title">What Outshot has learned</span>
-        <span class="learn-badge" :class="{ ready: canUsePersonalized }">{{ canUsePersonalized ? 'Ready' : 'Collecting data' }}</span>
+        <span class="learn-title">Your game</span>
+        <span class="learn-badge" :class="{ ready: canUsePersonalized }">{{ canUsePersonalized ? 'Routes ready' : 'Collecting data' }}</span>
       </div>
       <div class="learn-stats">
         <div class="learn-stat">
-          <span class="learn-value">{{ Math.round(profile.model.sigmaMm) }}<small>mm</small></span>
-          <span class="learn-label">Spread</span>
+          <span class="learn-value">{{ fmtAvg(stats.avg) }}</span>
+          <span class="learn-label">3-dart avg</span>
         </div>
         <div class="learn-stat">
-          <span class="learn-value">{{ learning.matchDarts }}</span>
-          <span class="learn-label">Match darts</span>
+          <span class="learn-value">{{ fmtAvg(stats.bestAvg) }}</span>
+          <span class="learn-label">Best avg</span>
+        </div>
+        <div class="learn-stat">
+          <span class="learn-value">{{ stats.wins }}<small>/{{ stats.matches }}</small></span>
+          <span class="learn-label">Wins</span>
+        </div>
+        <div class="learn-stat">
+          <span class="learn-value">{{ stats.bestLeg ?? '—' }}</span>
+          <span class="learn-label">Best leg (darts)</span>
         </div>
         <div class="learn-stat">
           <span class="learn-value">{{ learning.doublePct === null ? '—' : `${Math.round(learning.doublePct)}%` }}</span>
           <span class="learn-label">Doubles {{ learning.doubleHits }}/{{ learning.doubleAttempts }}</span>
+        </div>
+        <div class="learn-stat">
+          <span class="learn-value">{{ Math.round(profile.model.sigmaMm) }}<small>mm</small></span>
+          <span class="learn-label">Spread</span>
+        </div>
+      </div>
+      <div v-if="stats.recentAvgs.length > 1" class="trend" role="img" :aria-label="`3-dart average over your last ${stats.recentAvgs.length} matches`">
+        <div class="trend-bars">
+          <span
+            v-for="(a, i) in stats.recentAvgs"
+            :key="i"
+            class="trend-bar"
+            :class="{ latest: i === stats.recentAvgs.length - 1 }"
+            :style="{ height: `${Math.max(8, (a / trendMax) * 100)}%` }"
+          ></span>
         </div>
       </div>
       <ul v-if="learning.recent.length" class="learn-recent" aria-label="Recent guesses">
@@ -72,61 +119,19 @@ const isDev = import.meta.env.DEV
           <span :class="s.hitIntended ? 'learn-hit' : 'learn-miss'">{{ s.actualSegment.label }}</span>
         </li>
       </ul>
-      <p v-else class="learn-empty">Finish a 501 match and Outshot will start comparing its aim guesses with your darts.</p>
     </div>
 
-    <div class="tiles" aria-label="Main actions">
-      <button
-        v-if="!baselineComplete"
-        type="button"
-        class="tile tile-primary"
-        @click="startBaseline"
-      >
-        <span class="tile-icon" aria-hidden="true">
-          <AppIcon name="target" />
-        </span>
-        <span class="tile-copy">
-          <span class="tile-title">Set your baseline</span>
-          <span class="tile-sub">Throw a few suggested segments so Outshot learns your accuracy.</span>
-        </span>
-        <span class="tile-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button type="button" class="tile tile-square" @click="navigate('match')">
-        <span class="tile-icon" aria-hidden="true">
-          <AppIcon name="play" />
-        </span>
-        <span class="tile-copy">
-          <span class="tile-title">Play 501</span>
-          <span class="tile-sub">Single in, double out. Every dart teaches Outshot your real game.</span>
-        </span>
-        <span class="tile-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button
-        type="button"
-        class="tile tile-square"
-        :class="{ locked: !canUsePersonalized }"
-        :disabled="!canUsePersonalized"
-        :aria-disabled="!canUsePersonalized"
-        @click="openCheatsheet"
-      >
-        <span class="tile-icon" aria-hidden="true">
-          <AppIcon v-if="canUsePersonalized" name="scroll" />
-          <AppIcon v-else name="lock" />
-        </span>
-        <span class="tile-copy">
-          <span class="tile-title">Checkout cheatsheet</span>
-          <span class="tile-sub">
-            <template v-if="canUsePersonalized">Your personal routes, built from your actual throws.</template>
-            <template v-else-if="!baselineComplete">Finish your baseline, then play {{ readinessTarget }} matches to reveal routes made for you.</template>
-            <template v-else>Play {{ readinessTarget - matchesPlayed }} more match{{ (readinessTarget - matchesPlayed) === 1 ? '' : 'es' }} to unlock routes made for your throw.</template>
-          </span>
-        </span>
-        <span class="tile-badge" :class="{ lockedBadge: !canUsePersonalized }">
-          {{ canUsePersonalized ? 'Open' : 'Locked' }}
-        </span>
-      </button>
+    <div v-if="bestCheckouts.length" class="learn-card" role="group" aria-label="Your best checkouts">
+      <div class="learn-top">
+        <span class="learn-title">Your best checkouts</span>
+      </div>
+      <ol class="best-list">
+        <li v-for="e in bestCheckouts" :key="e.score" class="best-item">
+          <span class="best-score">{{ e.score }}</span>
+          <span class="best-route">{{ e.route.join(' · ') }}</span>
+          <span class="best-pct">{{ formatPct(e.routeProb) }}</span>
+        </li>
+      </ol>
     </div>
 
     <details v-if="isDev" class="dev-panel">
