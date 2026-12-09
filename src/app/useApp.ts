@@ -45,6 +45,7 @@ function createStore() {
   const showRetakeConfirm = ref(false)
   const showBaselineInfo = ref(false)
   const showShortcuts = ref(false)
+  const showSheetInfo = ref(false)
   const baselineJustCompleted = ref(false)
 
   const readinessTarget = READINESS_TARGET
@@ -469,7 +470,7 @@ function createStore() {
    * Confirm panels own a history entry, so the phone/browser back button closes
    * the panel instead of leaving the screen (AGENTS.md back-button rule).
    */
-  const anyConfirmOpen = computed(() => showNewMatchConfirm.value || showRetakeConfirm.value || showResetConfirm.value || showMenu.value || showBaselineInfo.value || showShortcuts.value)
+  const anyConfirmOpen = computed(() => showNewMatchConfirm.value || showRetakeConfirm.value || showResetConfirm.value || showMenu.value || showBaselineInfo.value || showShortcuts.value || showSheetInfo.value)
 
   function closeAllConfirms(): void {
     showNewMatchConfirm.value = false
@@ -478,6 +479,7 @@ function createStore() {
     showMenu.value = false
     showBaselineInfo.value = false
     showShortcuts.value = false
+    showSheetInfo.value = false
   }
 
   watch(anyConfirmOpen, (open) => {
@@ -688,6 +690,7 @@ function createStore() {
     showRetakeConfirm,
     showBaselineInfo,
     showShortcuts,
+    showSheetInfo,
     baselineJustCompleted,
     readinessTarget,
     baselineComplete,

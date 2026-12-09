@@ -11,11 +11,9 @@ const {
   cancelRetake,
   confirmRetake,
   currentBaselineTarget,
-  finishBaselineToHome,
   handleBaselineScore,
   profile,
   recentBaselineSamples,
-  requestRetake,
   showBaselineInfo,
   showRetakeConfirm,
   undoBaselineSample,
@@ -71,19 +69,11 @@ const {
       <ScoreInputPad @score="handleBaselineScore" @undo="undoBaselineSample" />
     </div>
 
-    <div class="baseline-meta">
-      <div class="baseline-actions">
-        <button type="button" class="btn-ghost" :disabled="baselineProgress === 0" @click="undoBaselineSample">Undo last</button>
-        <button v-if="!baselineDone" type="button" class="btn-ghost" @click="requestRetake">Retake</button>
-        <button v-if="baselineDone" type="button" class="btn-primary" @click="finishBaselineToHome">Go to home</button>
-      </div>
-
       <div v-if="showRetakeConfirm" class="confirm-row">
         <span class="confirm-text">Reset baseline and start over?</span>
         <button type="button" class="btn-tonal-sm" @click="confirmRetake">Reset</button>
         <button type="button" class="btn-tonal-sm btn-tonal-muted" @click="cancelRetake">Cancel</button>
       </div>
-    </div>
 
     <div class="recent-block">
       <div class="recent-head">

@@ -23,6 +23,7 @@ const {
   sheetFilter,
   sheetFilterOptions,
   sheetGroups,
+  showSheetInfo,
   stepAdvisorScore,
 } = useApp()
 </script>
@@ -30,11 +31,27 @@ const {
 <template>
   <section class="screen" aria-labelledby="sheet-title">
     <p class="kicker">Cheatsheet</p>
-    <h1 id="sheet-title" class="page-title">Your checkout routes.</h1>
-    <p class="page-lead">
-      <template v-if="canUsePersonalized">Every finish, built from your actual throws. Chances are for finishing in one visit.</template>
-      <template v-else>Personalized routes appear here after enough real match data. No pro-chart guesswork — based on how you throw.</template>
-    </p>
+    <div class="title-row">
+      <h1 id="sheet-title" class="page-title">Your checkout routes.</h1>
+      <button
+        type="button"
+        class="info-btn"
+        :class="{ 'is-open': showSheetInfo }"
+        :aria-expanded="showSheetInfo"
+        aria-controls="sheet-info"
+        aria-label="About the cheatsheet"
+        @click="showSheetInfo = !showSheetInfo"
+      >
+        <span aria-hidden="true">i</span>
+      </button>
+    </div>
+    <div v-if="showSheetInfo" id="sheet-info" class="info-panel">
+      <p><strong class="hint-strong">What it is:</strong> the best route for every finish from 170 down to 2, made for how you throw instead of copied from the pro chart.</p>
+      <p><strong class="hint-strong">How it works:</strong> Outshot uses your own accuracy to calculate how likely you are to finish with each possible route, and picks the one with the highest chance. The % is your chance to finish in one visit.</p>
+      <p class="info-legend"><span class="legend-swatch differs" aria-hidden="true"></span><span><strong>Green row:</strong> your route differs from the pro chart. The pro route and its % are shown underneath for comparison.</span></p>
+      <p class="info-legend"><span class="legend-swatch" aria-hidden="true"></span><span><strong>Plain row:</strong> your best route is the same as the pro chart.</span></p>
+      <p><strong class="hint-strong">Progress:</strong> it's unlocked after your baseline and {{ readinessTarget }} games of 501, and every 501 match you finish refines your accuracy, so your routes keep updating as you play.</p>
+    </div>
 
     <div v-if="canUsePersonalized" class="cheatsheet" aria-label="Checkout cheatsheet">
       <div class="sheet-filters" role="radiogroup" aria-label="Filter finishes">
