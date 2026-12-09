@@ -11,11 +11,13 @@
     "emulator": "cap run android --url http://localhost:5174 --forwardPorts 5174:5174 --target Medium_Phone_API_37.0",
     "android": "npm run build && cap sync android && cap run android --no-sync --target Medium_Phone_API_37.0",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.exclude=src/**/*.test.ts"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1",
     "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",

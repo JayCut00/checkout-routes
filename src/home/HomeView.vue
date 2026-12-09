@@ -8,6 +8,8 @@ import HeroTagline from './HeroTagline.vue'
 const {
   baselineComplete,
   bestCheckouts,
+  bestCheckoutDarts,
+  bestCheckoutsReady,
   formatPct,
   beginFreshBaseline,
   canUsePersonalized,
@@ -121,11 +123,24 @@ const isDev = import.meta.env.DEV
       </ul>
     </div>
 
-    <div v-if="bestCheckouts.length" class="learn-card" role="group" aria-label="Your best checkouts">
+    <div v-if="bestCheckoutsReady" class="learn-card" role="group" aria-label="Your best checkouts">
       <div class="learn-top">
         <span class="learn-title">Your best checkouts</span>
+        <div class="segmented best-darts" role="radiogroup" aria-label="Darts needed">
+          <button
+            v-for="n in [1, 2, 3] as const"
+            :key="n"
+            type="button"
+            role="radio"
+            class="segmented-btn"
+            :class="{ active: bestCheckoutDarts === n }"
+            :aria-checked="bestCheckoutDarts === n"
+            :aria-label="`${n}-dart checkouts`"
+            @click="bestCheckoutDarts = n"
+          >{{ n }}<small>D</small></button>
+        </div>
       </div>
-      <ol class="best-list">
+      <ol v-if="bestCheckouts.length" class="best-list">
         <li v-for="e in bestCheckouts" :key="e.score" class="best-item">
           <span class="best-score">{{ e.score }}</span>
           <span class="best-route">{{ e.route.join(' · ') }}</span>

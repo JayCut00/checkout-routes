@@ -23,6 +23,7 @@ const {
   sheetFilter,
   sheetFilterOptions,
   sheetGroups,
+  sheetSort,
   showSheetInfo,
   stepAdvisorScore,
 } = useApp()
@@ -54,6 +55,21 @@ const {
     </div>
 
     <div v-if="canUsePersonalized" class="cheatsheet" aria-label="Checkout cheatsheet">
+      <div class="sheet-sort">
+        <span class="advisor-label" id="sheet-sort-label">Sort</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="sheet-sort-label">
+          <button
+            v-for="s in [{ id: 'score', label: 'Score' }, { id: 'pct', label: 'Highest %' }] as const"
+            :key="s.id"
+            type="button"
+            role="radio"
+            class="segmented-btn"
+            :class="{ active: sheetSort === s.id }"
+            :aria-checked="sheetSort === s.id"
+            @click="sheetSort = s.id"
+          >{{ s.label }}</button>
+        </div>
+      </div>
       <div class="sheet-filters" role="radiogroup" aria-label="Filter finishes">
         <button
           v-for="f in sheetFilterOptions"

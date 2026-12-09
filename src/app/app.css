@@ -327,6 +327,8 @@
 .topbar-actions { margin-right: 52px; } /* room for the hamburger */
 .content.no-topbar > .screen > .kicker { padding-right: 56px; }
 .cheatsheet { margin-top: 20px; }
+.sheet-sort { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sheet-sort .segmented-btn { padding: 0 16px; font-size: 0.9rem; }
 .sheet-filters {
   position: sticky; top: var(--sat); z-index: 5;
   display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 12px; margin: 0 -2px;
@@ -542,7 +544,8 @@
 .hero-title { font-size: clamp(2.1rem, 8vw, 3.1rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
 .hero-title-accent { font-style: normal; font-weight: 700; color: var(--brass); }
 .page-title { font-size: clamp(1.75rem, 6.5vw, 2.4rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
-.page-title::after {
+.page-title::after,
+#home-title::after {
   content: ""; display: block; width: 48px; height: 1px; margin-top: var(--space-4);
   background: var(--rule-brass);
 }
@@ -711,6 +714,8 @@
 }
 
 /* Home: best checkouts list. */
+.best-darts .segmented-btn { min-width: 48px; height: 40px; padding: 0 10px; font-size: 0.95rem; }
+.best-darts .segmented-btn small { font-size: 0.7em; margin-left: 1px; color: var(--text-muted); }
 .best-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .best-item {
   display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: 10px;

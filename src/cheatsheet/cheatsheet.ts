@@ -81,6 +81,13 @@ export function filterEntries(entries: SheetEntry[], filter: SheetFilter): Sheet
   return g ? entries.filter((e) => e.score >= g.min && e.score <= g.max) : entries
 }
 
+export type SheetSort = 'score' | 'pct'
+
+/** Highest finish chance first; ties go to the higher score (the better leave to powerscore towards). */
+export function sortByPct(entries: SheetEntry[]): SheetEntry[] {
+  return [...entries].sort((a, b) => b.routeProb - a.routeProb || b.score - a.score)
+}
+
 export function groupEntries(entries: SheetEntry[]): { group: SheetGroup; entries: SheetEntry[] }[] {
   return SHEET_GROUPS
     .map((group) => ({ group, entries: entries.filter((e) => e.score >= group.min && e.score <= group.max) }))

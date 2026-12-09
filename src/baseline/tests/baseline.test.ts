@@ -23,6 +23,27 @@ describe('suggestNextBaselineTarget', () => {
   })
 })
 
+describe('suggestNextBaselineTarget past the target count', () => {
+  it('keeps suggesting valid, non-repeating targets after the baseline is full', () => {
+    const t20 = getAimTarget('T20')!
+    const samples = Array.from({ length: 6 }, () => createBaselineSample(t20, makeSegment(20, 'triple')))
+    for (let i = 0; i < 20; i++) {
+      const t = suggestNextBaselineTarget(samples, 6)
+      expect(getAimTarget(t.id)).toBeTruthy()
+      expect(t.id).not.toBe('T20')
+    }
+  })
+
+  it('cycles through a second shuffled round beyond one pool length', () => {
+    const samples = []
+    for (let i = 0; i < 40; i++) {
+      const t = suggestNextBaselineTarget(samples, 60)
+      if (i > 0) expect(t.id).not.toBe(samples[i - 1].suggestedTargetId)
+      samples.push(createBaselineSample(t, makeSegment(20, 'triple')))
+    }
+  })
+})
+
 describe('createBaselineSample', () => {
   it('records the suggested target and an estimated landing point', () => {
     const t20 = getAimTarget('T20')!

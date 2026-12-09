@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Launch splash: Outshot → Stop guessing. → Start finishing. → (fade) → Let's keep going.
- * "Let's keep going." is for returning users only; new users' splash fades after "Start finishing.".
+ * Launch splash: Stop guessing. → Start finishing. → Outshot (held longest) → (fade) → Let's keep going.
+ * "Let's keep going." is for returning users only; new users' splash fades out on "Outshot".
  * For returning users the last line flies (move + scale) into the Home header while the backdrop fades.
  * If the app opened on another screen there is no header to land in, so it simply fades.
  */
@@ -10,15 +10,16 @@ import { finishSplash, isReturningUser } from './splash'
 
 /** New users see the intro only; returning users also get "Let's keep going." flying into Home. */
 const PHRASES = [
-  { text: 'Outshot', accent: false },
   { text: 'Stop guessing.', accent: false },
   { text: 'Start finishing.', accent: true },
+  { text: 'Outshot', accent: false },
   ...(isReturningUser ? [{ text: "Let's keep going.", accent: false }] : []),
 ]
-/** How long each phrase stays before the next one. */
-const HOLD_MS = [800, 800, 1100]
-/** Time for the last line to settle before it flies to the header (or fades out). */
-const SETTLE_MS = isReturningUser ? 900 : 1000
+/** How long each phrase stays before the next one; the brand name stays longest. */
+const OUTSHOT_HOLD_MS = 1500
+const HOLD_MS = [850, 950, OUTSHOT_HOLD_MS]
+/** Time for the last line to settle before it flies to the header (or, for new users, "Outshot" before it fades). */
+const SETTLE_MS = isReturningUser ? 900 : OUTSHOT_HOLD_MS
 const FLY_MS = 650
 const LAST = PHRASES.length - 1
 

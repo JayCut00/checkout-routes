@@ -11,7 +11,7 @@ import { DEFAULT_THREAT, opponentThreat, powerAdvice } from '../math/powerscore'
 import { getAimTarget } from '../math/targets'
 import { getProRoute } from '../math/proRoutes'
 import { loadProfile, loadSettings, saveProfile, saveSettings, loadActiveMatch, saveActiveMatch, clearActiveMatch, appendMatchHistory, loadMatchHistory, MAX_MATCH_SAMPLES, loadCheatsheet, saveCheatsheet, isMatchCounted, markMatchCounted, resetAllData } from '../shared/storage/localStore'
-import { SHEET_GROUPS, buildCheatsheet, filterEntries, groupEntries, sheetKeyFor, type CheatsheetV1, type SheetFilter } from '../cheatsheet/cheatsheet'
+import { SHEET_GROUPS, buildCheatsheet, filterEntries, groupEntries, sheetKeyFor, sortByPct, type CheatsheetV1, type SheetFilter, type SheetSort } from '../cheatsheet/cheatsheet'
 import { CPU_LEVELS, applyCpuDart, applyHumanDart, createMatch, currentTurnScore,finalizeCpuTurn, getCpuLevel, humanThreeDartAvg, isMatchComplete, submitHumanTurn, undoHumanDart } from '../501/game501'
 import { planCpuTurn } from '../501/cpuOpponent'
 import { READINESS_TARGET, isPersonalizedReady, readinessPct, statusLabel as homeStatusLabel, statusNote as homeStatusNote } from '../home/homeStatus'
@@ -239,12 +239,22 @@ function createStore() {
     ]
   })
 
-  const sheetGroups = computed(() => (sheet.value ? groupEntries(filterEntries(sheet.value.entries, sheetFilter.value)) : []))
+  const sheetSort = ref<SheetSort>('score')
+  /** By score: grouped into finish bands. By %: one list, highest chance first. */
+  const sheetGroups = computed(() => {
+    if (!sheet.value) return []
+    const entries = filterEntries(sheet.value.entries, sheetFilter.value)
+    if (sheetSort.value === 'score') return groupEntries(entries)
+    return entries.length ? [{ group: { id: 'by-pct', label: 'Highest % first', min: 2, max: 170 }, entries: sortByPct(entries) }] : []
+  })
 
   /** Home: the player's highest-probability checkouts from their personal sheet. */
+  /** Filter for the Home card: routes that need exactly 1, 2 or 3 darts. */
+  const bestCheckoutDarts = ref<1 | 2 | 3>(2)
+  const bestCheckoutsReady = computed(() => !!sheet.value && canUsePersonalized.value)
   const bestCheckouts = computed(() =>
     sheet.value && canUsePersonalized.value
-      ? [...sheet.value.entries].sort((a, b) => b.routeProb - a.routeProb || b.score - a.score).slice(0, 5)
+      ? sortByPct(sheet.value.entries.filter((e) => e.route.length === bestCheckoutDarts.value)).slice(0, 5)
       : [],
   )
 
@@ -691,6 +701,7 @@ function createStore() {
     showBaselineInfo,
     showShortcuts,
     showSheetInfo,
+    sheetSort,
     baselineJustCompleted,
     readinessTarget,
     baselineComplete,
@@ -747,6 +758,8 @@ function createStore() {
     recordDemoMatch,
     stats,
     bestCheckouts,
+    bestCheckoutDarts,
+    bestCheckoutsReady,
     confirmNewMatch,
     handleMatchScore,
     undoMatchDart,
