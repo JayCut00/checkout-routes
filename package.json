@@ -7,18 +7,24 @@
     "dev": "vite",
     "typecheck": "vue-tsc --noEmit",
     "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "emulator": "cap run android --url http://localhost:5174 --forwardPorts 5174:5174 --target emulator-5554",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1",
     "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.1"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1",
     "vue": "^3.5.47"
   }
 }

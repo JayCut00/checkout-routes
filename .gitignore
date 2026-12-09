@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.md
+
+# Built app packages (rebuild from source; share via GitHub Releases)
+*.apk
+*.aab
+*.ipa

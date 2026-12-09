@@ -6,7 +6,7 @@
 
 ## Goal
 
-Build **Outshot**, a web app that suggests the dart checkout route that gives *the user* the best chance, based on their own throwing accuracy. The app compares the personalized route against the standard pro-chart route and shows the percentage chance for each, making the difference visible.
+Build **Outshot**, a web app that suggests the dart checkout route that gives _the user_ the best chance, based on their own throwing accuracy. The app compares the personalized route against the standard pro-chart route and shows the percentage chance for each, making the difference visible.
 
 Source brief: `plans/checkout-advisor-plan.md`.
 
@@ -91,10 +91,11 @@ Development is **visual-first**: every milestone must produce something visible 
 ```md
 # Progress
 
-| Milestone | Status | Visual deliverable | Screenshot | Notes |
-|---|---|---|---|---|
-| M1 Board model | done | Clickable SVG board + segment readout | docs/screenshots/m1-board.png |  |
-| M2 Simulation | in progress | Hit dots + sigma slider | docs/screenshots/m2-sim.png |  |
+| Milestone      | Status      | Visual deliverable                    | Screenshot                    | Notes |
+| -------------- | ----------- | ------------------------------------- | ----------------------------- | ----- |
+| M1 Board model | done        | Clickable SVG board + segment readout | docs/screenshots/m1-board.png |       |
+| M2 Simulation  | in progress | Hit dots + sigma slider               | docs/screenshots/m2-sim.png   |       |
+
 ...
 ```
 
@@ -140,22 +141,29 @@ Keep `domain/` pure and framework-free. Components/composables own UI state and 
 ## Core data model
 
 ```ts
-type Ring = 'miss' | 'single-inner' | 'single-outer' | 'triple' | 'double' | 'outer-bull' | 'inner-bull';
+type Ring =
+  | "miss"
+  | "single-inner"
+  | "single-outer"
+  | "triple"
+  | "double"
+  | "outer-bull"
+  | "inner-bull";
 
 type Segment = {
-  bed: number;           // 1-20, 25, 50, 0
+  bed: number; // 1-20, 25, 50, 0
   ring: Ring;
-  score: number;         // total score value
+  score: number; // total score value
   isDouble: boolean;
   isBull: boolean;
-  label: string;         // "T20", "D16", "S5", "OB", "IB", "Miss"
+  label: string; // "T20", "D16", "S5", "OB", "IB", "Miss"
 };
 
 type PointMm = { x: number; y: number }; // board center = (0,0), +y up (math) mapped to SVG y-down
 
 type AimId = string; // "T20" | "D16" | "S20" | "OB" | "IB" etc.
 
-type AimKind = 'single' | 'triple' | 'double' | 'outer-bull' | 'bull';
+type AimKind = "single" | "triple" | "double" | "outer-bull" | "bull";
 
 type AimTarget = {
   id: AimId;
@@ -179,7 +187,7 @@ type HitTable = {
 };
 
 type RouteStep = {
-  dart: number;          // 1-based within visit
+  dart: number; // 1-based within visit
   aim: AimId;
   finishProbBefore: number;
   note?: string;
@@ -190,7 +198,7 @@ type CheckoutPolicy = {
   dartsLeft: number;
   bestAim: AimId | null;
   finishProb: number;
-  line: RouteStep[];     // nominal line (assumes intended/common hits)
+  line: RouteStep[]; // nominal line (assumes intended/common hits)
 };
 
 type PracticeSample = {
@@ -211,9 +219,10 @@ type Profile = {
 ```
 
 Notes:
+
 - Use canonical segment keys (`T20`, `S3`, `D16`, `25`, `50`, `0`) for table/solver maps.
 - Keep **mm** as the source of truth; SVG units are a view transform.
-- The solver returns an optimal *policy*; the UI may display a nominal line but should explain it is probabilistic.
+- The solver returns an optimal _policy_; the UI may display a nominal line but should explain it is probabilistic.
 
 ## Phase-by-phase plan
 
@@ -256,6 +265,7 @@ Notes:
 - **Stats:** hit count, % by outcome class (treble/single/double/bull/miss), and specific target hit rate.
 - **Visual deliverable:** animated/static scatter plot of 1,000 throws on the board; slider visibly changes spread.
 - **Acceptance:** increasing sigma spreads hits; low sigma clusters near intended target.
+- **difficulty:** level selector(beginner/pub/league/pro) which set sigma.
 
 ### Phase 3 — Hit tables
 
@@ -329,7 +339,7 @@ Notes:
 - **Inputs:** remaining score (2–501), darts left (1–3), active profile.
 - **Outputs:**
   - **Your best route** (personalized) with finish %.
-  - **Pro chart route** with finish % *for your model*.
+  - **Pro chart route** with finish % _for your model_.
   - **Difference highlight** when routes differ (delta in % and different first target/line).
 - **Pro chart source:** built-in standard checkout table for common finishes (2–170) with preferred routes; explicit fallback when no chart entry exists. Source shown in UI.
 - **States:** invalid score, bust-only, no checkout/setup, checkout available.
@@ -397,13 +407,13 @@ No test framework is currently installed. Minimum validation during implementati
 
 ## Milestones (visual-first)
 
-| Milestone | Scope | Visual deliverable | Done when |
-|---|---|---|---|
-| M1 — Board foundation | Types, geometry, `pointToSegment`, SVG board, click readout | Clickable dartboard with segment label | Click mapping is correct on desktop/mobile |
-| M2 — Simulation & tables | Throw model, scatter dots, sigma slider, hit tables | Board shows simulated hits; stats update live | Sigma changes spread; tables built for 62 targets |
-| M3 — Solver | Checkout DP, setup shots, pro chart comparison data | Recommendation card with % and route | Known checkouts/setup cases are correct |
-| M4 — Calibration & main UX | Practice mode, profile fit, main screen, overlays/heatmap | Personalized vs pro comparison on board | Different profiles produce visible different advice |
-| M5 — Persist & publish | localStorage, M3 polish, README, GitHub Pages | Final responsive app + screenshots | Reload-safe, deployable, phone-usable |
+| Milestone                  | Scope                                                       | Visual deliverable                            | Done when                                           |
+| -------------------------- | ----------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------- |
+| M1 — Board foundation      | Types, geometry, `pointToSegment`, SVG board, click readout | Clickable dartboard with segment label        | Click mapping is correct on desktop/mobile          |
+| M2 — Simulation & tables   | Throw model, scatter dots, sigma slider, hit tables         | Board shows simulated hits; stats update live | Sigma changes spread; tables built for 62 targets   |
+| M3 — Solver                | Checkout DP, setup shots, pro chart comparison data         | Recommendation card with % and route          | Known checkouts/setup cases are correct             |
+| M4 — Calibration & main UX | Practice mode, profile fit, main screen, overlays/heatmap   | Personalized vs pro comparison on board       | Different profiles produce visible different advice |
+| M5 — Persist & publish     | localStorage, M3 polish, README, GitHub Pages               | Final responsive app + screenshots            | Reload-safe, deployable, phone-usable               |
 
 ## Implementation notes
 
